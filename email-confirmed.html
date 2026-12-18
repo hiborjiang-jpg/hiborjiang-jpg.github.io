@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WildPack · Email confirmed</title>
+<style>
+  :root { --bg:#0a1315; --panel:#122126; --line:#244049; --ink:#ffffff; --mute:#c5d6db; --hi:#8bb5c2; --onhi:#0f2f38; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif; color:var(--ink); padding:24px; }
+  .card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:28px 24px; text-align:center; }
+  .mark { font-size:44px; margin-bottom:6px; }
+  h1 { font-size:24px; margin:6px 0 8px; font-weight:700; }
+  p { color:var(--mute); font-size:15px; line-height:1.5; margin:8px 0; }
+  .btn { display:block; margin-top:20px; background:var(--hi); color:var(--onhi); text-decoration:none; font-weight:700;
+         font-size:17px; padding:15px; border-radius:14px; }
+  .small { font-size:13px; margin-top:16px; }
+  .zh { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  .brand { letter-spacing:1px; font-weight:700; color:var(--hi); font-size:13px; margin-bottom:12px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">WILDPACK</div>
+  <div id="ok">
+    <div class="mark">✅</div>
+    <h1>Your email is confirmed</h1>
+    <p>Welcome to WildPack. Go back to the app to start exploring.</p>
+    <a id="open" class="btn" href="trailbook://sign-in">Open WildPack</a>
+    <p class="small">On a computer? Just open WildPack on your phone and sign in with your email and password.</p>
+    <div class="zh">
+      <p><strong style="color:#fff">邮箱已确认 ✅</strong><br>欢迎加入 WildPack。回到应用即可开始探索；如在电脑上打开，请在手机上打开 WildPack 并用邮箱和密码登录。</p>
+    </div>
+  </div>
+  <div id="bad" class="hidden">
+    <div class="mark">⏳</div>
+    <h1>This link has expired</h1>
+    <p id="why">Confirmation links work once and for a limited time.</p>
+    <p>Open WildPack and sign up again with the same email, and we'll send a fresh link.</p>
+    <a class="btn" href="trailbook://sign-in">Open WildPack</a>
+    <div class="zh"><p><strong style="color:#fff">链接已失效</strong><br>确认链接只能使用一次且有时效。请打开 WildPack，用同一邮箱重新注册，我们会再发一封邮件。</p></div>
+  </div>
+</main>
+<script>
+  // Supabase has already confirmed the email before sending the person here.
+  // With ?code=… (same phone that signed up) the app can finish signing in automatically.
+  var q = new URLSearchParams(location.search);
+  var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var err = q.get('error_description') || h.get('error_description');
+  if (err) {
+    document.getElementById('ok').classList.add('hidden');
+    document.getElementById('bad').classList.remove('hidden');
+  } else {
+    var code = q.get('code');
+    if (code) {
+      var link = 'trailbook://auth-callback?code=' + encodeURIComponent(code);
+      document.getElementById('open').href = link;
+      if (/iPhone|iPad|Android/i.test(navigator.userAgent)) setTimeout(function () { location.href = link; }, 600);
+    }
+  }
+</script>
+</body>
+</html>
