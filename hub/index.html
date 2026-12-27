@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hibor's Hub</title>
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1720">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root{--bg:#f4f1ea;--ink:#1d2421;--muted:#7a827e;--line:#e0dbd0;--accent:#2f6b4f}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1720;--ink:#eef2ef;--muted:#8d9a94;--line:#24313c;--accent:#7cc4a0}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:48px 22px 64px}
+  h1{font-size:26px;margin:0 0 16px;letter-spacing:-.02em}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+          padding:18px 0;font-size:18px;font-weight:600}
+  summary::-webkit-details-marker{display:none}
+  summary .n{color:var(--muted);font-weight:400;font-size:14px;display:flex;gap:10px;align-items:center}
+  summary .n::after{content:"›";font-size:22px;transition:transform .2s ease}
+  details[open] summary .n::after{transform:rotate(90deg)}
+  .items{padding:0 0 10px 30px}
+  a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);
+    color:var(--ink);text-decoration:none}
+  a::after{content:"↗";color:var(--muted);font-size:14px}
+  a:hover,a:active{color:var(--accent)}
+  .empty{padding:14px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .head h1{margin:0}
+  .btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;
+       padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  #form{display:none;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  #form.show{display:block}
+  #form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  #form input,#form select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+       background:transparent;color:var(--ink);font-size:16px}
+  #form .row{display:flex;gap:8px;margin-top:14px}
+  #form .row .btn{flex:1}
+  #msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
+  .mine-row{display:flex;align-items:center;border-top:1px solid var(--line)}
+  .mine-row a{flex:1;border-top:none}
+  .del{background:none;border:none;color:var(--muted);font-size:18px;padding:8px 0 8px 14px;cursor:pointer}
+  .tag{font-size:11px;color:var(--accent);margin-left:6px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>Hibor's Hub</h1><button class="btn main" id="addBtn">+ Add</button></div>
+  <div id="form">
+    <label for="fUrl">Paste the link</label>
+    <input id="fUrl" type="url" placeholder="https://github.com/…" autocomplete="off">
+    <label for="fName">Name</label>
+    <input id="fName" type="text" placeholder="Filled in from the link" autocomplete="off">
+    <label for="fCat">Category</label>
+    <select id="fCat"></select>
+    <input id="fNew" type="text" placeholder="New category name" style="display:none;margin-top:8px" autocomplete="off">
+    <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn main" id="save">Save</button></div>
+    <div id="msg"></div>
+  </div>
+  <div id="menu"></div>
+  <p style="margin-top:28px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copyBtn">Copy my changes</button><button class="btn" id="restoreBtn">Restore removed links</button></p>
+  <p class="empty" style="border:none;font-size:13px">Links you add or remove are saved on this device. Copy them and send them to Claude to make them permanent on every device.</p>
+</div>
+<script>
+/* ===== Edit here: each line is ["Name", "link"] ===== */
+const MENU = [
+  ["📺 Watch & find videos", [
+    ["Awesome 追剧 Free", "https://github.com/laoma528/awesome-zhuiju-free"],
+    ["TVAPP", "https://github.com/youhunwl/TVAPP"]
+  ]],
+  ["⭐ My productions", [
+    ["WildPack", "https://apps.apple.com/app/wildpack-rockies-outdoors/id6845326149"]
+  ]],
+  ["🏆 All-time most starred", [
+    ["build-your-own-x", "https://github.com/codecrafters-io/build-your-own-x"],
+    ["Awesome", "https://github.com/sindresorhus/awesome"],
+    ["freeCodeCamp", "https://github.com/freeCodeCamp/freeCodeCamp"],
+    ["Public APIs", "https://github.com/public-apis/public-apis"],
+    ["OpenClaw", "https://github.com/openclaw/openclaw"],
+    ["Free programming books", "https://github.com/EbookFoundation/free-programming-books"],
+    ["Developer Roadmap", "https://github.com/kamranahmedse/developer-roadmap"],
+    ["Coding interview university", "https://github.com/jwasham/coding-interview-university"],
+    ["System design primer", "https://github.com/donnemartin/system-design-primer"],
+    ["Awesome Python", "https://github.com/vinta/awesome-python"],
+    ["React", "https://github.com/facebook/react"],
+    ["Linux", "https://github.com/torvalds/linux"]
+  ]],
+  ["🤖 AI tools", [
+    ["Claude", "https://claude.ai"],
+    ["ChatGPT", "https://chatgpt.com"]
+  ]],
+  ["📌 My GitHub collection", [
+    ["Cinetic", "https://github.com/Leonxlnx/cinetic"],
+    ["Emil's design skills", "https://github.com/emilkowalski/skills"],
+    ["Math-To-Manim", "https://github.com/HarleyCoops/Math-To-Manim"],
+    ["100cims", "https://github.com/expofast/100cims"],
+    ["PackRat", "https://github.com/PackRat-AI/PackRat"]
+  ]],
+  ["🔥 Popular on GitHub 2026", [
+    ["OpenClaw", "https://github.com/openclaw/openclaw"],
+    ["Matt Pocock's skills", "https://github.com/mattpocock/skills"],
+    ["Superpowers", "https://github.com/obra/superpowers"],
+    ["ECC", "https://github.com/affaan-m/ECC"],
+    ["DeepSeek Harness", "https://github.com/deepseek-ai/deepseek-harness"],
+    ["Hermes Agent", "https://github.com/NousResearch/hermes-agent"],
+    ["Karpathy skills", "https://github.com/multica-ai/andrej-karpathy-skills"],
+    ["Ponytail", "https://github.com/DietrichGebert/ponytail"],
+    ["Claw Code", "https://github.com/ultraworkers/claw-code"],
+    ["Ollama", "https://github.com/ollama/ollama"],
+    ["Open WebUI", "https://github.com/open-webui/open-webui"]
+  ]],
+  ["🔎 Find more on GitHub", [
+    ["GitHub Trending", "https://github.com/trending"],
+    ["OSS Insight AI ranking", "https://ossinsight.io/trending/ai"],
+    ["Star History", "https://www.star-history.com"],
+    ["Top 100 by stars", "https://github.com/EvanLi/Github-Ranking"]
+  ]],
+  ["🎨 Beautiful design & UI", [
+    ["shadcn/ui", "https://github.com/shadcn-ui/ui"],
+    ["Excalidraw", "https://github.com/excalidraw/excalidraw"],
+    ["tldraw", "https://github.com/tldraw/tldraw"]
+  ]],
+  ["🖥️ Free Mac apps", [
+    ["Rectangle", "https://github.com/rxhanson/Rectangle"],
+    ["Stats", "https://github.com/exelban/stats"],
+    ["Maccy", "https://github.com/p0deje/Maccy"],
+    ["IINA", "https://github.com/iina/iina"]
+  ]],
+  ["🎬 Video & media", [
+    ["OBS Studio", "https://github.com/obsproject/obs-studio"],
+    ["HandBrake", "https://github.com/HandBrake/HandBrake"],
+    ["Jellyfin", "https://github.com/jellyfin/jellyfin"]
+  ]],
+  ["📱 App building", [
+    ["Expo", "https://github.com/expo/expo"],
+    ["Supabase", "https://github.com/supabase/supabase"],
+    ["React Native", "https://github.com/facebook/react-native"]
+  ]],
+  ["🗺️ Maps & outdoors", [
+    ["Organic Maps", "https://github.com/organicmaps/organicmaps"],
+    ["OpenStreetMap", "https://github.com/openstreetmap/openstreetmap-website"]
+  ]],
+  ["📚 Learn to code", [
+    ["freeCodeCamp", "https://github.com/freeCodeCamp/freeCodeCamp"],
+    ["Developer Roadmap", "https://github.com/kamranahmedse/developer-roadmap"],
+    ["Awesome", "https://github.com/sindresorhus/awesome"]
+  ]],
+  ["💰 Money & business", [
+    ["Actual Budget", "https://github.com/actualbudget/actual"],
+    ["Firefly III", "https://github.com/firefly-iii/firefly-iii"]
+  ]]
+];
+/* ==================================================== */
+const KEY = 'hub-added-v1';
+let added = []; try { added = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(added)); return true; } catch(e) { return false; } };
+const $ = id => document.getElementById(id);
+const openNow = new Set();
+const HKEY = 'hub-hidden-v1';
+let hidden = []; try { hidden = JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e) {}
+const storeHidden = () => { try { localStorage.setItem(HKEY, JSON.stringify(hidden)); } catch(e) {} };
+
+function allCats(){
+  const cats = MENU.map(m => m[0]);
+  for (const a of added) if (!cats.includes(a.cat)) cats.push(a.cat);
+  return cats;
+}
+function render(){
+  const root = $('menu'); root.innerHTML = '';
+  for (const cat of allCats()){
+    const base = (MENU.find(m => m[0] === cat) || [cat, []])[1].filter(([n,u]) => !hidden.includes(cat+'|'+u));
+    const mine = added.filter(a => a.cat === cat);
+    if (!base.length && !mine.length) continue;
+    const d = document.createElement('details');
+    if (openNow.has(cat)) d.open = true;
+    d.addEventListener('toggle', () => d.open ? openNow.add(cat) : openNow.delete(cat));
+    const sm = document.createElement('summary');
+    const t = document.createElement('span'); t.textContent = cat;
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = base.length + mine.length;
+    sm.append(t, n); d.append(sm);
+    const box = document.createElement('div'); box.className = 'items';
+    const link = (name, url) => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name; return a; };
+    for (const [name, url] of base){
+      const row = document.createElement('div'); row.className = 'mine-row';
+      const x = document.createElement('button'); x.className = 'del'; x.textContent = '✕'; x.title = 'Remove';
+      x.onclick = () => { if (confirm('Remove "' + name + '"?')) { hidden.push(cat+'|'+url); storeHidden(); render(); } };
+      row.append(link(name, url), x); box.append(row);
+    }
+    for (const m of mine){
+      const row = document.createElement('div'); row.className = 'mine-row';
+      const a = link(m.name, m.url); const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'NEW';
+      a.textContent = ''; const w = document.createElement('span'); w.append(document.createTextNode(m.name), tg); a.append(w);
+      const x = document.createElement('button'); x.className = 'del'; x.textContent = '✕'; x.title = 'Remove';
+      x.onclick = () => { if (confirm('Remove "' + m.name + '"?')) { added = added.filter(v => v !== m); store(); render(); } };
+      row.append(a, x); box.append(row);
+    }
+    d.append(box); root.append(d);
+  }
+}
+function nameFrom(url){
+  try {
+    const u = new URL(url); const p = u.pathname.split('/').filter(Boolean);
+    if (u.hostname === 'github.com' && p.length >= 2) return p[1];
+    return (p[p.length-1] || u.hostname.replace(/^www\./,'')).replace(/[-_]/g,' ');
+  } catch(e) { return ''; }
+}
+function fillCats(){
+  const sel = $('fCat'); sel.innerHTML = '';
+  for (const c of allCats()){ const o = document.createElement('option'); o.value = o.textContent = c; sel.append(o); }
+  const o = document.createElement('option'); o.value = '__new'; o.textContent = '+ New category…'; sel.append(o);
+}
+$('addBtn').onclick = () => { fillCats(); $('form').classList.add('show'); $('msg').textContent=''; $('fUrl').focus(); };
+$('cancel').onclick = () => { $('form').classList.remove('show'); };
+$('fUrl').addEventListener('input', () => { if (!$('fName').dataset.typed) $('fName').value = nameFrom($('fUrl').value.trim()); });
+$('fName').addEventListener('input', () => { $('fName').dataset.typed = $('fName').value ? '1' : ''; });
+$('fCat').onchange = () => { $('fNew').style.display = $('fCat').value === '__new' ? 'block' : 'none'; };
+$('save').onclick = () => {
+  let url = $('fUrl').value.trim();
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch(e) { $('msg').textContent = 'Please paste a full link.'; return; }
+  const name = $('fName').value.trim() || nameFrom(url) || url;
+  let cat = $('fCat').value;
+  if (cat === '__new'){ cat = $('fNew').value.trim(); if (!cat){ $('msg').textContent = 'Type a name for the new category.'; return; } }
+  added.push({ name, url, cat });
+  if (!store()) { $('msg').textContent = 'This browser could not save it.'; added.pop(); return; }
+  openNow.add(cat);
+  $('fUrl').value = ''; $('fName').value = ''; $('fName').dataset.typed = ''; $('fNew').value = ''; $('fNew').style.display='none';
+  $('form').classList.remove('show'); render();
+};
+$('copyBtn').onclick = async () => {
+  if (!added.length && !hidden.length) { alert('You have not added or removed any links yet.'); return; }
+  const text = added.map(a => 'ADD | ' + a.cat + ' | ' + a.name + ' | ' + a.url)
+    .concat(hidden.map(h => 'REMOVE | ' + h.replace('|', ' | '))).join('\n');
+  try { await navigator.clipboard.writeText(text); alert('Copied your changes. Paste them to Claude.'); }
+  catch(e) { prompt('Copy these lines:', text); }
+};
+$('restoreBtn').onclick = () => {
+  if (!hidden.length) { alert('Nothing to restore.'); return; }
+  if (confirm('Bring back ' + hidden.length + ' removed link(s)?')) { hidden = []; storeHidden(); render(); }
+};
+render();
+</script>
+</body>
+</html>
