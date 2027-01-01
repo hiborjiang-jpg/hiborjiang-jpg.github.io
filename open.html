@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WildPack · Go together</title>
-<meta property="og:title" content="Join me on WildPack">
-<meta property="og:description" content="Hike, ride and explore Alberta and BC together.">
+<title>WildPack · Rockies Outdoors</title>
+<meta property="og:title" content="WildPack · Rockies Outdoors">
+<meta property="og:description" content="Hikes, lakes, ski hills and trips in Alberta and BC. Open it in WildPack.">
 <style>
   :root { --bg:#0a1315; --panel:#122126; --line:#244049; --ink:#ffffff; --mute:#c5d6db; --hi:#8bb5c2; --onhi:#0f2f38; }
   * { box-sizing: border-box; }
@@ -13,38 +13,55 @@
          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif; color:var(--ink); padding:24px; }
   .card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:28px 24px; text-align:center; }
   .mark { font-size:44px; margin-bottom:6px; }
-  h1 { font-size:24px; margin:6px 0 8px; font-weight:700; }
+  h1 { font-size:24px; margin:6px 0 8px; font-weight:700; overflow-wrap:anywhere; }
   p { color:var(--mute); font-size:15px; line-height:1.5; margin:8px 0; }
   .btn { display:block; margin-top:16px; background:var(--hi); color:var(--onhi); text-decoration:none; font-weight:700; font-size:17px; padding:15px; border-radius:14px; }
   .btn.alt { background:transparent; color:var(--hi); border:1px solid var(--hi); }
   .zh { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
   .brand { letter-spacing:1px; font-weight:700; color:var(--hi); font-size:13px; margin-bottom:12px; }
+  .note { display:none; background:#1d3a43; border-radius:12px; padding:10px 12px; color:#fff; }
 </style>
 </head>
 <body>
 <main class="card">
   <div class="brand">WILDPACK</div>
-  <div class="mark">🧑‍🤝‍🧑</div>
-  <h1 id="h">You're invited to go together</h1>
-  <p>Open it in WildPack to see the details and join.</p>
-  <a id="open" class="btn" href="trailbook://">Open in WildPack</a>
-  <a id="get" class="btn alt" href="">Get WildPack (iPhone)</a>
+  <div class="mark" id="m">⛰️</div>
+  <h1 id="h">WildPack · Rockies Outdoors</h1>
+  <p id="p">Open it in WildPack to see the details.</p>
+  <p class="note" id="wx">微信里打不开 App：请点右上角 ···，选择“在浏览器打开”。<br>WeChat can't open apps: tap ··· and choose "Open in browser".</p>
+  <a id="open" class="btn" href="trailbook://">Open in WildPack · 打开</a>
+  <a id="get" class="btn alt" href="https://apps.apple.com/app/wildpack-rockies-outdoors/id6845326149">Get WildPack (iPhone) · 下载</a>
   <div class="zh">
-    <p><strong style="color:#fff">邀请你一起出发</strong><br>在 WildPack 中打开即可查看详情并加入。还没有 WildPack？点上面的按钮获取。</p>
+    <p><strong style="color:#fff" id="zt">在 WildPack 中打开</strong><br><span id="zp">点“打开”即可查看详情。还没有 WildPack？点“下载”获取。</span></p>
   </div>
 </main>
 <script>
-  // Where to get the app: the App Store.
-  var GET = 'https://apps.apple.com/app/wildpack-rockies-outdoors/id6845326149';
-  var q = new URLSearchParams(location.search);
-  var kind = q.get('k') === 'trip' ? 'trip' : 'meetup';
-  var id = (q.get('id') || '').replace(/[^A-Za-z0-9-]/g, '');
-  var app = id ? 'trailbook://' + kind + '/' + id : 'trailbook://';
-  document.getElementById('open').href = app;
-  document.getElementById('get').href = GET;
-  if (kind === 'trip') document.getElementById('h').textContent = "You're invited to a special trip";
-  // Try the app straight away on a phone; if it isn't installed, the page simply stays.
-  if (id && /iPhone|iPad|Android/i.test(navigator.userAgent)) setTimeout(function () { location.href = app; }, 300);
+  var q = new URLSearchParams(location.search), el = function (i) { return document.getElementById(i); };
+  var phone = /iPhone|iPad|Android/i.test(navigator.userAgent), wechat = /MicroMessenger/i.test(navigator.userAgent);
+  var app = 'trailbook://';
+  var to = q.get('to');
+  if (to !== null) {
+    // Any page of the app, such as place/moraine-lake or atlas?show=ski:123. Only plain page addresses are let through.
+    if (/^[A-Za-z0-9][\w\-\/%.,:?=&+~()' ]{0,300}$/.test(to) && to.indexOf('//') < 0) app += to.replace(/ /g, '%20').replace(/'/g, '%27');
+    var name = (q.get('n') || '').trim().slice(0, 90);
+    if (name) { el('h').textContent = name; document.title = name + ' · WildPack'; }
+  } else {
+    // A meetup or a special trip.
+    var kind = q.get('k') === 'trip' ? 'trip' : 'meetup';
+    var id = (q.get('id') || '').replace(/[^A-Za-z0-9-]/g, '');
+    if (id) {
+      app += kind + '/' + id;
+      el('m').textContent = '🧑‍🤝‍🧑';
+      el('h').textContent = kind === 'trip' ? "You're invited to a special trip" : "You're invited to go together";
+      el('p').textContent = 'Open it in WildPack to see the details and join.';
+      el('zt').textContent = '邀请你一起出发';
+      el('zp').textContent = '点“打开”即可查看详情并加入。还没有 WildPack？点“下载”获取。';
+      // Try the app straight away on a phone; if it isn't installed, the page simply stays.
+      if (phone && !wechat) setTimeout(function () { location.href = app; }, 300);
+    }
+  }
+  el('open').href = app;
+  if (wechat) el('wx').style.display = 'block';
 </script>
 </body>
 </html>
